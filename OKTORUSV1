@@ -1,0 +1,240 @@
+--==============================
+-- OKTORUS V1 DRAGABLE SMOOTH
+-- Delta / LocalScript Friendly
+-- BY PPRD GROUB
+--==============================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LP = Players.LocalPlayer
+local Char = LP.Character or LP.CharacterAdded:Wait()
+local HRP = Char:WaitForChild("HumanoidRootPart")
+local Hum = Char:WaitForChild("Humanoid")
+
+-- STATE
+local targetPlayer = nil
+local targetValid = false
+local xrayOn = false
+local antiVoidOn = true
+local antiLagOn = true
+
+-- ANTI DOUBLE LOAD
+if game.CoreGui:FindFirstChild("OKTORUS_V1") then
+    game.CoreGui.OKTORUS_V1:Destroy()
+end
+
+-- GUI
+local Gui = Instance.new("ScreenGui", game.CoreGui)
+Gui.Name = "OKTORUS_V1"
+
+local Main = Instance.new("Frame", Gui)
+Main.Size = UDim2.new(0,420,0,300)
+Main.Position = UDim2.new(0.5,-210,0.5,-150)
+Main.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,12)
+
+-- TITLE
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1,0,0,50)
+Title.BackgroundTransparency = 1
+Title.Text = "OKTORUS V1"
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 26
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- SUBTITLE
+local Sub = Instance.new("TextLabel", Main)
+Sub.Size = UDim2.new(1,0,0,20)
+Sub.Position = UDim2.new(0,0,0,45)
+Sub.BackgroundTransparency = 1
+Sub.Text = "BY PPRD GROUB"
+Sub.Font = Enum.Font.Gotham
+Sub.TextSize = 14
+Sub.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- TARGET BOX
+local TargetBox = Instance.new("TextBox", Main)
+TargetBox.Size = UDim2.new(0,280,0,36)
+TargetBox.Position = UDim2.new(0.5,-140,0,90)
+TargetBox.PlaceholderText = "Write Target Name"
+TargetBox.Text = ""
+TargetBox.Font = Enum.Font.Gotham
+TargetBox.TextSize = 14
+TargetBox.BackgroundColor3 = Color3.fromRGB(240,240,240)
+TargetBox.TextColor3 = Color3.fromRGB(0,0,0)
+Instance.new("UICorner", TargetBox).CornerRadius = UDim.new(0,8)
+
+-- VIEW TARGET BUTTON
+local ViewBtn = Instance.new("TextButton", Main)
+ViewBtn.Size = UDim2.new(0,180,0,38)
+ViewBtn.Position = UDim2.new(0.5,-90,0,140)
+ViewBtn.Text = "VIEW TARGET"
+ViewBtn.Font = Enum.Font.GothamBold
+ViewBtn.TextSize = 16
+ViewBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+ViewBtn.TextColor3 = Color3.fromRGB(255,255,255)
+Instance.new("UICorner", ViewBtn).CornerRadius = UDim.new(0,10)
+
+-- FLING BUTTON
+local FlingBtn = Instance.new("TextButton", Main)
+FlingBtn.Size = UDim2.new(0,180,0,38)
+FlingBtn.Position = UDim2.new(0.5,-90,0,190)
+FlingBtn.Text = "FLING"
+FlingBtn.Font = Enum.Font.GothamBold
+FlingBtn.TextSize = 16
+FlingBtn.BackgroundColor3 = Color3.fromRGB(150,150,150)
+FlingBtn.TextColor3 = Color3.fromRGB(0,0,0)
+Instance.new("UICorner", FlingBtn).CornerRadius = UDim.new(0,10)
+
+-- XRAY BUTTON
+local XrayBtn = Instance.new("TextButton", Main)
+XrayBtn.Size = UDim2.new(0,180,0,38)
+XrayBtn.Position = UDim2.new(0.5,-90,0,240)
+XrayBtn.Text = "XRAY : OFF"
+XrayBtn.Font = Enum.Font.GothamBold
+XrayBtn.TextSize = 16
+XrayBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+XrayBtn.TextColor3 = Color3.fromRGB(255,255,255)
+Instance.new("UICorner", XrayBtn).CornerRadius = UDim.new(0,10)
+
+-------------------------------------------------
+-- HELPER: UPDATE WARNA FLING BUTTON
+-------------------------------------------------
+local function updateFlingBtn()
+    if targetValid then
+        FlingBtn.BackgroundColor3 = Color3.fromRGB(255,0,0)
+        FlingBtn.TextColor3 = Color3.fromRGB(0,0,0)
+    else
+        FlingBtn.BackgroundColor3 = Color3.fromRGB(150,150,150)
+        FlingBtn.TextColor3 = Color3.fromRGB(0,0,0)
+    end
+end
+updateFlingBtn()
+
+-------------------------------------------------
+-- VIEW TARGET LOGIC
+-------------------------------------------------
+ViewBtn.MouseButton1Click:Connect(function()
+    local name = TargetBox.Text
+    if name == "" then
+        ViewBtn.Text = "WRITE TARGET"
+        task.wait(1)
+        ViewBtn.Text = "VIEW TARGET"
+        targetValid = false
+        targetPlayer = nil
+        updateFlingBtn()
+        return
+    end
+
+    local plr = Players:FindFirstChild(name)
+    if not plr or not plr.Character then
+        ViewBtn.Text = "NOT FOUND"
+        task.wait(1)
+        ViewBtn.Text = "VIEW TARGET"
+        targetValid = false
+        targetPlayer = nil
+        updateFlingBtn()
+        return
+    end
+
+    targetPlayer = plr
+    targetValid = true
+    updateFlingBtn()
+
+    ViewBtn.Text = "VIEWING "..plr.Name
+    task.wait(1)
+    ViewBtn.Text = "VIEW TARGET"
+end)
+
+-------------------------------------------------
+-- FLING LOGIC (ISI SENDIRI)
+-------------------------------------------------
+FlingBtn.MouseButton1Click:Connect(function()
+    if not targetValid or not targetPlayer then
+        FlingBtn.Text = "VIEW FIRST"
+        task.wait(1)
+        FlingBtn.Text = "FLING"
+        return
+    end
+
+    -- LOGIKA FLING SENDIRI
+    FlingBtn.Text = "FLINGED"
+    task.wait(1)
+    FlingBtn.Text = "FLING"
+end)
+
+-------------------------------------------------
+-- XRAY TOGGLE
+-------------------------------------------------
+XrayBtn.MouseButton1Click:Connect(function()
+    xrayOn = not xrayOn
+    XrayBtn.Text = xrayOn and "XRAY : ON" or "XRAY : OFF"
+
+    for _,v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then
+            v.LocalTransparencyModifier = xrayOn and 0.6 or 0
+        end
+    end
+end)
+
+-------------------------------------------------
+-- ANTI VOID
+-------------------------------------------------
+RunService.Heartbeat:Connect(function()
+    if antiVoidOn and HRP.Position.Y < -50 then
+        HRP.CFrame = CFrame.new(0,50,0)
+        HRP.AssemblyLinearVelocity = Vector3.zero
+    end
+end)
+
+-------------------------------------------------
+-- ANTI LAG
+-------------------------------------------------
+RunService.RenderStepped:Connect(function()
+    if antiLagOn then
+        for _,v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.Material = Enum.Material.Plastic
+                v.Reflectance = 0
+            end
+        end
+    end
+end)
+
+-------------------------------------------------
+-- SMOOTH DRAG LOGIC
+-------------------------------------------------
+local UserInputService = game:GetService("UserInputService")
+local dragging = false
+local dragInput, dragStart, startPos
+
+Main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Main.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if dragging and dragInput then
+        local delta = dragInput.Position - dragStart
+        Main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
